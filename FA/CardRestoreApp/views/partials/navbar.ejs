@@ -1,0 +1,46 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="/">Post Pack Clarity</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/services">Services &amp; prices</a></li>
+        <% if (user && user.role === 'customer') { %>
+          <li class="nav-item"><a class="nav-link" href="/bookings/new">Book restoration</a></li>
+          <li class="nav-item"><a class="nav-link" href="/bookings">My bookings</a></li>
+        <% } %>
+        <% if (user && user.role === 'admin') { %>
+          <li class="nav-item"><a class="nav-link" href="/admin/bookings">All bookings</a></li>
+        <% } %>
+      </ul>
+      <ul class="navbar-nav">
+        <% if (user) { %>
+          <li class="nav-item"><span class="navbar-text me-3">Hi, <%= user.name %></span></li>
+          <li class="nav-item"><a class="nav-link" href="/logout">Log out</a></li>
+        <% } else { %>
+          <li class="nav-item"><a class="nav-link" href="/login">Log in</a></li>
+          <li class="nav-item"><a class="nav-link" href="/signup">Sign up</a></li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</nav>
+<main class="container py-4">
+  <% (success || []).forEach(function (msg) { %>
+    <div class="alert alert-success" role="status"><%= msg %></div>
+  <% }) %>
+  <% (error || []).forEach(function (msg) { %>
+    <div class="alert alert-danger" role="alert"><%= msg %></div>
+  <% }) %>

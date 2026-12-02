@@ -1,0 +1,25 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<div class="py-4">
+  <h1 class="display-6">Card restoration, booked and tracked online</h1>
+  <p class="lead col-lg-8">Choose a restoration service for each card, see the full price before you confirm, and keep a record of every booking and payment in one place.</p>
+  <div class="d-flex gap-2">
+    <a href="/services" class="btn btn-outline-dark">View services &amp; prices</a>
+    <% if (user && user.role === 'customer') { %>
+      <a href="/bookings/new" class="btn btn-primary">Book restoration</a>
+    <% } else if (!user) { %>
+      <a href="/signup" class="btn btn-primary">Create an account</a>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

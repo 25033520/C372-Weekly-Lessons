@@ -1,0 +1,65 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Booking <%= booking.booking_ref %></h1>
+  <span class="badge text-bg-warning status-badge"><%= booking.status %></span>
+</div>
+<dl class="row mb-4">
+  <dt class="col-sm-3">Customer</dt><dd class="col-sm-9"><%= booking.customer_name %> (<%= booking.customer_email %>)</dd>
+  <dt class="col-sm-3">Created</dt><dd class="col-sm-9"><%= new Date(booking.created_at).toLocaleString('en-SG') %></dd>
+  <dt class="col-sm-3">Total amount</dt><dd class="col-sm-9 price">S$<%= Number(booking.total_amount).toFixed(2) %></dd>
+  <dt class="col-sm-3">Risk notice accepted</dt><dd class="col-sm-9"><%= new Date(booking.risk_ack_at).toLocaleString('en-SG') %></dd>
+</dl>
+
+<h2 class="h5">Cards</h2>
+<div class="table-responsive mb-4">
+  <table class="table table-sm align-middle">
+    <thead class="table-light"><tr><th>Job no.</th><th>Card</th><th>Lang</th><th>Service</th><th>Turnaround</th><th class="text-end">Price</th><th>Status</th></tr></thead>
+    <tbody>
+      <% booking.items.forEach(function (it) { %>
+        <tr>
+          <td class="font-monospace"><%= it.job_no %></td>
+          <td><%= it.card_name %></td>
+          <td><%= it.card_language %></td>
+          <td><%= it.service_name %></td>
+          <td><%= it.turnaround %></td>
+          <td class="text-end price">S$<%= Number(it.unit_price).toFixed(2) %></td>
+          <td><span class="badge text-bg-secondary status-badge"><%= it.item_status %></span></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h5">Payments</h2>
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead class="table-light"><tr><th>#</th><th>Type</th><th>Method</th><th>Reference</th><th class="text-end">Amount</th><th>Status</th><th>Date/time</th></tr></thead>
+    <tbody>
+      <% booking.payments.forEach(function (p) { %>
+        <tr>
+          <td><%= p.payment_id %></td>
+          <td><%= p.payment_type %></td>
+          <td><%= p.method || 'Not chosen yet' %></td>
+          <td><%= p.provider_ref || '-' %></td>
+          <td class="text-end price">S$<%= Number(p.amount).toFixed(2) %></td>
+          <td><span class="badge text-bg-warning status-badge"><%= p.status %></span></td>
+          <td><%= new Date(p.created_at).toLocaleString('en-SG') %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<p class="text-secondary small">Payment has not been processed. Online payment (card and PayNow) will be added in a later version.</p>
+<a href="<%= user.role === 'admin' ? '/admin/bookings' : '/bookings' %>" class="btn btn-outline-secondary">Back to bookings</a>
+<%- include('partials/footer') %>

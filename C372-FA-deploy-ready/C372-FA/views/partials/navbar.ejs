@@ -1,0 +1,59 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%
+  var path = typeof currentPath === 'string' ? currentPath : '';
+  var act = function (prefix, exact) { return (exact ? path === prefix : path.indexOf(prefix) === 0) ? 'active' : ''; };
+%>
+<nav class="navbar navbar-expand-lg navbar-dark site-nav">
+  <div class="container">
+    <a class="navbar-brand" href="/">Slab <span class="amp">&amp;</span> Co.</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto ms-lg-4">
+        <li class="nav-item"><a class="nav-link <%= act('/services') %>" href="/services">Services</a></li>
+        <% if (user && user.role === 'customer') { %>
+          <li class="nav-item"><a class="nav-link <%= act('/bookings/new', true) %>" href="/bookings/new">Book restoration</a></li>
+          <li class="nav-item"><a class="nav-link <%= path === '/bookings' || (path.indexOf('/bookings/BK-') === 0) ? 'active' : '' %>" href="/bookings">My bookings</a></li>
+          <li class="nav-item"><a class="nav-link <%= act('/payments') %>" href="/payments">My payments</a></li>
+        <% } %>
+        <% if (user && user.role === 'admin') { %>
+          <li class="nav-item"><a class="nav-link <%= act('/admin/dashboard') %>" href="/admin/dashboard">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link <%= act('/admin/bookings') %>" href="/admin/bookings">Bookings</a></li>
+          <li class="nav-item"><a class="nav-link <%= act('/admin/payments') %>" href="/admin/payments">Payments</a></li>
+          <li class="nav-item"><a class="nav-link <%= act('/admin/fraud') %>" href="/admin/fraud">Fraud &amp; monitoring</a></li>
+        <% } %>
+      </ul>
+      <ul class="navbar-nav align-items-lg-center">
+        <% if (user) { %>
+          <li class="nav-item"><span class="navbar-text me-3"><%= user.name %><% if (user.role === 'admin') { %><span class="role-tag">Staff</span><% } %></span></li>
+          <li class="nav-item"><a class="btn btn-sm btn-outline-light" href="/logout">Log out</a></li>
+        <% } else { %>
+          <li class="nav-item"><a class="nav-link <%= act('/login') %>" href="/login">Log in</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-sm btn-brass" href="/signup">Create account</a></li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</nav>
+<% var fw = typeof fullWidth !== 'undefined' && fullWidth; %>
+<main class="<%= fw ? '' : 'container py-4 py-lg-5' %>">
+  <% if ((success || []).length || (error || []).length) { %>
+  <div class="<%= fw ? 'container pt-4' : '' %>">
+    <% (success || []).forEach(function (msg) { %>
+      <div class="alert alert-success" role="status"><%= msg %></div>
+    <% }) %>
+    <% (error || []).forEach(function (msg) { %>
+      <div class="alert alert-danger" role="alert"><%= msg %></div>
+    <% }) %>
+  </div>
+  <% } %>

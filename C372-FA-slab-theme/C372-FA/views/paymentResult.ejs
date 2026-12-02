@@ -1,0 +1,42 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 02/12/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<h1 class="h2 mb-3">Payment result</h1>
+
+<% if (payment.status === 'APPROVED') { %>
+  <div class="alert alert-success">Payment received. Booking <%= payment.booking_ref %> is now paid and your cards are booked in.</div>
+<% } else if (payment.status === 'PENDING') { %>
+  <div class="alert alert-warning">
+    Payment is processing. We have not received confirmation from Stripe yet
+    <% if (payment.method === 'PAYNOW') { %>(PayNow payments are confirmed once the bank transfer completes)<% } %>.
+    This page refreshes automatically.
+  </div>
+<% } else if (payment.status === 'DECLINED') { %>
+  <div class="alert alert-danger">Payment declined<% if (payment.failure_reason) { %>: <%= payment.failure_reason %><% } %>. Your booking is still awaiting payment; you can try again.</div>
+<% } else { %>
+  <div class="alert alert-secondary">This payment attempt was <%= payment.status.toLowerCase() %>. Your booking is still awaiting payment.</div>
+<% } %>
+
+<dl class="row">
+  <dt class="col-sm-3">Booking</dt><dd class="col-sm-9 font-monospace"><%= payment.booking_ref %></dd>
+  <dt class="col-sm-3">Amount</dt><dd class="col-sm-9 price">S$<%= Number(payment.amount).toFixed(2) %></dd>
+  <dt class="col-sm-3">Method</dt><dd class="col-sm-9"><%= payment.method || 'Not confirmed yet' %></dd>
+  <dt class="col-sm-3">Payment status</dt><dd class="col-sm-9"><%- include('partials/statusBadge', { status: payment.status }) %></dd>
+  <dt class="col-sm-3">Booking status</dt><dd class="col-sm-9"><%- include('partials/statusBadge', { status: payment.booking_status }) %></dd>
+  <dt class="col-sm-3">Stripe reference</dt><dd class="col-sm-9 font-monospace small text-break"><%= payment.provider_ref %></dd>
+  <% if (payment.paid_at) { %><dt class="col-sm-3">Paid at</dt><dd class="col-sm-9"><%= new Date(payment.paid_at).toLocaleString('en-SG') %></dd><% } %>
+</dl>
+<div class="d-flex gap-2">
+  <a href="/bookings/<%= payment.booking_ref %>" class="btn btn-primary">View booking</a>
+  <a href="/payments" class="btn btn-outline-secondary">My payments</a>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,17 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 02/12/2026
+%>
+<%
+  var colours = { APPROVED: 'success', PAID: 'success', PENDING: 'warning', AWAITING_PAYMENT: 'warning',
+                  DECLINED: 'danger', CANCELLED: 'secondary', REFUNDED: 'info', PARTIALLY_REFUNDED: 'info',
+                  SUCCEEDED: 'success', FAILED: 'danger', OPEN: 'danger', CLEARED: 'success', CONFIRMED: 'dark' };
+  var colour = colours[status] || 'secondary';
+%>
+<span class="badge text-bg-<%= colour %> status-badge"><%= status %></span>

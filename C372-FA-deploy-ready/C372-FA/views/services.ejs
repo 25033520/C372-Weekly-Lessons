@@ -1,0 +1,52 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<div class="page-head">
+  <div class="eyebrow mb-1">Services</div>
+  <h1 class="mb-1">Services and prices</h1>
+  <p class="text-secondary mb-0">Each card gets one service: the highest tier it needs. Higher tiers include the lower ones.</p>
+</div>
+<div class="row g-3">
+  <% services.forEach(function (s, i) { %>
+    <div class="col-md-6">
+      <div class="panel h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+          <div>
+            <div class="font-monospace small" style="color: var(--brass-dark)">Tier <%= i + 1 %></div>
+            <h2 class="h4 mb-0"><%= s.name %></h2>
+          </div>
+          <div class="text-end price">
+            <% if (Number(s.price_en) === Number(s.price_jp)) { %>
+              <div class="h4 mb-0">S$<%= Number(s.price_en).toFixed(0) %></div>
+              <div class="small text-secondary">per card</div>
+            <% } else { %>
+              <div class="h4 mb-0">S$<%= Number(s.price_en).toFixed(0) %><span class="small text-secondary"> EN</span></div>
+              <div class="h4 mb-0">S$<%= Number(s.price_jp).toFixed(0) %><span class="small text-secondary"> JP</span></div>
+            <% } %>
+          </div>
+        </div>
+        <p class="mb-3"><%= s.description %></p>
+        <div class="mt-auto d-flex justify-content-between align-items-center border-top pt-3">
+          <span class="small text-secondary">Turnaround: <strong class="text-body"><%= s.turnaround %></strong></span>
+          <% if (user && user.role === 'customer') { %>
+            <a class="btn btn-sm btn-primary" href="/bookings/new?serviceId=<%= s.service_id %>">Book this</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<% if (!user) { %>
+  <div class="alert alert-info mt-4 mb-0"><a href="/login">Log in</a> or <a href="/signup">create an account</a> to book.</div>
+<% } %>
+<p class="text-secondary small mt-3">Vintage or badly damaged cards may need extra work after inspection. Any extra charge is quoted separately before work continues.</p>
+<%- include('partials/footer') %>

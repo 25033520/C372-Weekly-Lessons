@@ -1,0 +1,5 @@
+/* Daniel Cheong, 25033520, C372-004 - custom styles */
+.price { font-variant-numeric: tabular-nums; }
+.card-row + .card-row { border-top: 1px dashed #ced4da; padding-top: 1rem; }
+.risk-box { background: #fff8e1; border: 1px solid #f0d58a; border-radius: .5rem; padding: 1rem; }
+.status-badge { font-size: .8rem; letter-spacing: .02em; }

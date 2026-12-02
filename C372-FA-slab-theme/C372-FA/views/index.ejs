@@ -1,0 +1,113 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<%
+  var money = function (v) { return 'S$' + Number(v).toFixed(0); };
+  var bookHref = user && user.role === 'customer' ? '/bookings/new' : (user ? '/admin/dashboard' : '/signup');
+  var bookText = user && user.role === 'admin' ? 'Open dashboard' : 'Book a restoration';
+%>
+<section class="hero">
+  <div class="container py-5">
+    <div class="row align-items-center gy-5 py-lg-4">
+      <div class="col-lg-7">
+        <div class="eyebrow mb-3" style="color: var(--brass)">Pokémon and TCG card restoration · Singapore</div>
+        <h1 class="mb-3">Scratched, lifted, creased. <em>We can fix that.</em></h1>
+        <p class="lead mb-4">Pick a service for each card, see the full price before you confirm, and pay by card or PayNow. Every card gets a job number, so you always know where it is.</p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="<%= bookHref %>" class="btn btn-brass btn-lg px-4"><%= bookText %></a>
+          <a href="/services" class="btn btn-outline-light btn-lg px-4">See prices</a>
+        </div>
+        <p class="fine mb-0">From S$35 a card · 2 weeks to 2 months depending on the work</p>
+      </div>
+      <div class="col-lg-5 d-none d-md-block">
+        <div class="slab" aria-hidden="true">
+          <div class="slab-label">
+            <div class="row-top"><span>Job 2026-DEC-004</span><span>JP</span></div>
+            <div class="d-flex justify-content-between align-items-end mt-1">
+              <div>
+                <div class="name">Charizard ex</div>
+                <div class="small text-secondary">Whites · edges and corners</div>
+              </div>
+              <div class="grade">S$120</div>
+            </div>
+          </div>
+          <div class="slab-window">Your card here</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row gy-4">
+      <div class="col-lg-4">
+        <div class="eyebrow mb-2">Price list</div>
+        <h2 class="h1 mb-3">One price per card.</h2>
+        <p class="text-secondary">Each card gets the highest tier it needs, and each tier includes everything below it. A Whites job also covers dents, lifts and scratches.</p>
+        <a href="/services" class="link-offset-2">Full service details</a>
+      </div>
+      <div class="col-lg-8">
+        <% if (services.length) { %>
+          <ul class="price-list">
+            <% services.forEach(function (s, i) { %>
+              <li>
+                <span class="tier">T<%= i + 1 %></span>
+                <span>
+                  <span class="svc"><%= s.name %></span>
+                  <span class="desc d-block"><%= s.turnaround %></span>
+                </span>
+                <span class="dots"></span>
+                <span class="amt">
+                  <% if (Number(s.price_en) === Number(s.price_jp)) { %><%= money(s.price_en) %>
+                  <% } else { %><%= money(s.price_en) %> EN / <%= money(s.price_jp) %> JP<% } %>
+                </span>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="text-secondary">Prices are on the <a href="/services">services page</a>.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="eyebrow mb-2">How it works</div>
+    <h2 class="h1 mb-4">From drop-off to collection.</h2>
+    <ol class="steps">
+      <li><h3>Book online</h3><p>Add your cards, choose a service for each, and check the total.</p></li>
+      <li><h3>Pay securely</h3><p>Card or PayNow on Stripe's page. Your booking is confirmed once the payment clears.</p></li>
+      <li><h3>Drop off</h3><p>Bring the cards in. Each one is matched to its job number, like 2026-DEC-004.</p></li>
+      <li><h3>Collect</h3><p>Track the status from your bookings page and pick up when it's ready.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section pt-0 border-0">
+  <div class="container">
+    <div class="note-strip">
+      <div class="row gy-3 align-items-center">
+        <div class="col-lg-7">
+          <h2 class="h5 mb-1" style="font-family: inherit">Before you book</h2>
+          <p class="mb-0 small text-secondary">Restored cards can be marked as altered by grading companies such as PSA. You'll be asked to accept this before confirming, and anything that needs extra work is quoted separately first.</p>
+        </div>
+        <div class="col-lg-5">
+          <div class="pay-strip"><span>Payments by Stripe</span><span>Visa, Mastercard, Amex</span><span>PayNow QR</span><span>Card details never stored here</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

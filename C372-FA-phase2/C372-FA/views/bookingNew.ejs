@@ -1,0 +1,70 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<h1 class="h3 mb-1">Book restoration</h1>
+<p class="text-secondary">Add each card you are bringing in and choose one service for it. You will see the full price before you confirm.</p>
+
+<form method="POST" action="/bookings/summary" id="bookingForm" novalidate>
+  <div id="cardRows">
+    <% cards.forEach(function (c, i) { %>
+      <div class="card-row row g-2 align-items-end mb-3">
+        <div class="col-md-5">
+          <label class="form-label">Card name</label>
+          <input class="form-control" name="card_name" maxlength="150" placeholder="e.g. Charizard ex 199/165" value="<%= c.card_name %>" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Language</label>
+          <select class="form-select" name="card_language">
+            <option value="EN" <%= c.card_language === 'EN' ? 'selected' : '' %>>English</option>
+            <option value="JP" <%= c.card_language === 'JP' ? 'selected' : '' %>>Japanese</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Service</label>
+          <select class="form-select" name="service_id" required>
+            <option value="">Choose a service</option>
+            <% services.forEach(function (s) { %>
+              <option value="<%= s.service_id %>" <%= Number(c.service_id) === s.service_id ? 'selected' : '' %>><%= s.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-1">
+          <button type="button" class="btn btn-outline-danger w-100 remove-row" aria-label="Remove card">&times;</button>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-outline-secondary" id="addRow">+ Add another card</button>
+    <button class="btn btn-primary">Review booking</button>
+  </div>
+  <p class="text-secondary small mt-2">Up to <%= maxCards %> cards per booking. Prices are calculated by the shop's system, not entered here.</p>
+</form>
+
+<script>
+  (function () {
+    var rows = document.getElementById('cardRows');
+    var max = <%= maxCards %>;
+    document.getElementById('addRow').addEventListener('click', function () {
+      if (rows.children.length >= max) return;
+      var copy = rows.children[0].cloneNode(true);
+      copy.querySelectorAll('input').forEach(function (el) { el.value = ''; });
+      copy.querySelectorAll('select').forEach(function (el) { el.selectedIndex = 0; });
+      rows.appendChild(copy);
+    });
+    rows.addEventListener('click', function (e) {
+      if (!e.target.classList.contains('remove-row')) return;
+      if (rows.children.length > 1) e.target.closest('.card-row').remove();
+    });
+  })();
+</script>
+<%- include('partials/footer') %>

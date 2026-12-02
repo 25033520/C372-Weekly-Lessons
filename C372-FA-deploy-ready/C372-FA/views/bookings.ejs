@@ -1,0 +1,46 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h2 mb-0">My bookings</h1>
+  <a href="/bookings/new" class="btn btn-primary">Book restoration</a>
+</div>
+<% if (!bookings.length) { %>
+  <div class="alert alert-info">You have no bookings yet.</div>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-dark"><tr><th>Reference</th><th>Created</th><th>Cards</th><th class="text-end">Total</th><th>Booking status</th><th>Payment status</th><th></th></tr></thead>
+      <tbody>
+        <% bookings.forEach(function (b) { %>
+          <tr>
+            <td class="font-monospace"><%= b.booking_ref %></td>
+            <td><%= new Date(b.created_at).toLocaleDateString('en-SG') %></td>
+            <td><%= b.card_count %></td>
+            <td class="text-end price">S$<%= Number(b.total_amount).toFixed(2) %></td>
+            <td><%- include('partials/statusBadge', { status: b.status }) %></td>
+            <td><%- include('partials/statusBadge', { status: b.payment_status || 'PENDING' }) %></td>
+            <td class="text-nowrap">
+              <a href="/bookings/<%= b.booking_ref %>" class="btn btn-sm btn-outline-primary">View</a>
+              <% if (b.status === 'AWAITING_PAYMENT') { %>
+                <form method="POST" action="/bookings/<%= b.booking_ref %>/pay" class="d-inline">
+                  <button class="btn btn-sm btn-primary">Pay</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

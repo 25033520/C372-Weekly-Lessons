@@ -1,0 +1,29 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-5 col-xl-4">
+   <div class="auth-card">
+    <div class="eyebrow mb-1">Welcome back</div>
+    <h1 class="h2 mb-3">Log in</h1>
+    <form method="POST" action="/login">
+      <div class="mb-3"><label class="form-label" for="email">Email</label>
+        <input class="form-control" id="email" name="email" type="email" required autofocus></div>
+      <div class="mb-3"><label class="form-label" for="password">Password</label>
+        <input class="form-control" id="password" name="password" type="password" required></div>
+      <button class="btn btn-primary w-100">Log in</button>
+    </form>
+    <p class="mt-3 mb-0 text-center small">New customer? <a href="/signup">Create an account</a></p>
+   </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

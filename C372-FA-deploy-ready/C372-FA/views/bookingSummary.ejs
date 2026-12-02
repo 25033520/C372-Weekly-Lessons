@@ -1,0 +1,54 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<h1 class="h2 mb-3">Booking summary</h1>
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead class="table-light">
+      <tr><th>#</th><th>Card</th><th>Language</th><th>Service</th><th class="text-end">Price</th></tr>
+    </thead>
+    <tbody>
+      <% items.forEach(function (it, i) { %>
+        <tr>
+          <td><%= i + 1 %></td>
+          <td><%= it.card_name %></td>
+          <td><%= it.card_language === 'JP' ? 'Japanese' : 'English' %></td>
+          <td><%= it.service_name %></td>
+          <td class="text-end price">S$<%= it.unit_price.toFixed(2) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+    <tfoot>
+      <tr class="fw-semibold"><td colspan="4" class="text-end">Total</td><td class="text-end price">S$<%= total.toFixed(2) %></td></tr>
+    </tfoot>
+  </table>
+</div>
+
+<form method="POST" action="/bookings">
+  <div class="risk-box mb-3">
+    <p class="fw-semibold mb-1">Before you confirm</p>
+    <ul class="mb-2">
+      <li>Grading companies such as PSA may label a restored card as <em>altered</em> and not give it a numeric grade.</li>
+      <li>Vintage or badly damaged cards may need extra work. Any extra charge is quoted separately before work continues.</li>
+      <li>Confirming creates your booking. You then pay by card or PayNow on Stripe's secure page; the booking is marked paid only after Stripe confirms the payment.</li>
+    </ul>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="risk_ack" value="yes" id="risk_ack" required>
+      <label class="form-check-label" for="risk_ack">I understand and accept these points.</label>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/bookings/new" class="btn btn-outline-secondary">Edit cards</a>
+    <button class="btn btn-primary">Confirm booking</button>
+  </div>
+</form>
+<%- include('partials/footer') %>

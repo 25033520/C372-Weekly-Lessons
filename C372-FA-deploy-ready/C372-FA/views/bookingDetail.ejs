@@ -1,0 +1,137 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h2 mb-0">Booking <%= booking.booking_ref %></h1>
+  <%- include('partials/statusBadge', { status: booking.status }) %>
+</div>
+<dl class="row mb-4">
+  <dt class="col-sm-3">Customer</dt><dd class="col-sm-9"><%= booking.customer_name %> (<%= booking.customer_email %>)</dd>
+  <dt class="col-sm-3">Created</dt><dd class="col-sm-9"><%= new Date(booking.created_at).toLocaleString('en-SG') %></dd>
+  <dt class="col-sm-3">Total amount</dt><dd class="col-sm-9 price">S$<%= Number(booking.total_amount).toFixed(2) %></dd>
+  <dt class="col-sm-3">Risk notice accepted</dt><dd class="col-sm-9"><%= new Date(booking.risk_ack_at).toLocaleString('en-SG') %></dd>
+</dl>
+
+<h2 class="h5">Cards</h2>
+<div class="table-responsive mb-4">
+  <table class="table table-sm align-middle">
+    <thead class="table-light"><tr><th>Job no.</th><th>Card</th><th>Lang</th><th>Service</th><th>Turnaround</th><th class="text-end">Price</th><th>Status</th></tr></thead>
+    <tbody>
+      <% booking.items.forEach(function (it) { %>
+        <tr>
+          <td class="font-monospace"><%= it.job_no %></td>
+          <td><%= it.card_name %></td>
+          <td><%= it.card_language %></td>
+          <td><%= it.service_name %></td>
+          <td><%= it.turnaround %></td>
+          <td class="text-end price">S$<%= Number(it.unit_price).toFixed(2) %></td>
+          <td><span class="badge text-bg-secondary status-badge"><%= it.item_status %></span></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h5">Payments</h2>
+<% if (booking.status === 'AWAITING_PAYMENT' && user.role === 'customer') { %>
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-3 p-3 border rounded bg-light">
+    <div class="me-auto">
+      <div class="fw-semibold">Amount due: <span class="price">S$<%= Number(booking.total_amount).toFixed(2) %></span></div>
+      <div class="small text-secondary">Pay by card or PayNow QR on Stripe's secure page (test mode).</div>
+    </div>
+    <form method="POST" action="/bookings/<%= booking.booking_ref %>/pay">
+      <button class="btn btn-primary">Pay S$<%= Number(booking.total_amount).toFixed(2) %></button>
+    </form>
+  </div>
+<% } %>
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead class="table-light"><tr><th>#</th><th>Type</th><th>Method</th><th class="text-end">Amount</th><th>Status</th><th>Details</th><th>Stripe reference</th><th>Date/time</th><% if (user.role === 'admin') { %><th></th><% } %></tr></thead>
+    <tbody>
+      <% booking.payments.forEach(function (p) { %>
+        <tr>
+          <td><%= p.payment_id %></td>
+          <td><%= p.payment_type %></td>
+          <td><%= p.method || '-' %></td>
+          <td class="text-end price">S$<%= Number(p.amount).toFixed(2) %></td>
+          <td><%- include('partials/statusBadge', { status: p.status }) %></td>
+          <td class="small"><%= p.failure_reason || (p.provider_ref ? '' : 'Not started') %></td>
+          <td class="font-monospace small text-truncate" style="max-width: 10rem" title="<%= p.provider_ref || '' %>"><%= p.provider_ref || '-' %></td>
+          <td><%= new Date(p.paid_at || p.created_at).toLocaleString('en-SG') %></td>
+          <% if (user.role === 'admin') { %>
+            <td>
+              <% if (refundable.includes(p.status)) { %>
+                <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#refund-<%= p.payment_id %>">Refund</button>
+              <% } %>
+            </td>
+          <% } %>
+        </tr>
+        <% if (user.role === 'admin' && refundable.includes(p.status)) {
+             var used = refunds.filter(function (r) { return r.payment_id === p.payment_id && r.status !== 'FAILED'; })
+                               .reduce(function (a, r) { return a + Math.round(Number(r.amount) * 100); }, 0);
+             var left = ((Math.round(Number(p.amount) * 100) - used) / 100).toFixed(2); %>
+          <tr class="collapse" id="refund-<%= p.payment_id %>">
+            <td colspan="9" class="bg-light">
+              <form method="POST" action="/admin/payments/<%= p.payment_id %>/refund" class="row g-2 align-items-end">
+                <input type="hidden" name="booking_ref" value="<%= booking.booking_ref %>">
+                <div class="col-sm-3">
+                  <label class="form-label small mb-1" for="amt-<%= p.payment_id %>">Amount (S$), up to <%= left %></label>
+                  <input class="form-control form-control-sm" id="amt-<%= p.payment_id %>" name="amount" value="<%= left %>"
+                         inputmode="decimal" pattern="\d{1,6}(\.\d{1,2})?" required>
+                </div>
+                <div class="col-sm-3">
+                  <label class="form-label small mb-1" for="rsn-<%= p.payment_id %>">Reason</label>
+                  <select class="form-select form-select-sm" id="rsn-<%= p.payment_id %>" name="reason" required>
+                    <% refundReasons.forEach(function (r) { %><option value="<%= r %>"><%= r.replace(/_/g, ' ') %></option><% }) %>
+                  </select>
+                </div>
+                <div class="col-sm-4">
+                  <label class="form-label small mb-1" for="note-<%= p.payment_id %>">Note (optional)</label>
+                  <input class="form-control form-control-sm" id="note-<%= p.payment_id %>" name="note" maxlength="255"
+                         placeholder="e.g. Card could not be restored">
+                </div>
+                <div class="col-sm-2">
+                  <button class="btn btn-sm btn-danger w-100">Refund via Stripe</button>
+                </div>
+              </form>
+            </td>
+          </tr>
+        <% } %>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% if (refunds.length) { %>
+  <h2 class="h5 mt-4">Refunds</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead class="table-light"><tr><th>#</th><th>Payment #</th><th class="text-end">Amount</th><th>Status</th><th>Reason</th><th>Note</th><th>Stripe reference</th><th>Date/time</th></tr></thead>
+      <tbody>
+        <% refunds.forEach(function (r) { %>
+          <tr>
+            <td><%= r.refund_id %></td>
+            <td><%= r.payment_id %></td>
+            <td class="text-end price">S$<%= Number(r.amount).toFixed(2) %></td>
+            <td><%- include('partials/statusBadge', { status: r.status }) %></td>
+            <td><%= r.reason.replace(/_/g, ' ') %></td>
+            <td class="small"><%= r.failure_reason || r.note || '' %></td>
+            <td class="font-monospace small"><%= r.stripe_refund_id || '-' %></td>
+            <td><%= new Date(r.created_at).toLocaleString('en-SG') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<p class="text-secondary small">Each row is one payment attempt. The booking is marked PAID only after Stripe confirms the payment through a verified webhook.</p>
+<a href="<%= user.role === 'admin' ? '/admin/bookings' : '/bookings' %>" class="btn btn-outline-secondary">Back to bookings</a>
+<%- include('partials/footer') %>

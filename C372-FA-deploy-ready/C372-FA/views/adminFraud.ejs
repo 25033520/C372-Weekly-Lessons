@@ -1,0 +1,64 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 02/12/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<h1 class="h2 mb-2">Fraud &amp; monitoring</h1>
+<div class="alert alert-light border small">
+  <strong>Rules checked automatically on every Stripe webhook:</strong>
+  <ul class="mb-0">
+    <li><strong>REPEATED_DECLINES</strong>: <%= rules.limit %> or more failed attempts by one customer within <%= rules.window %> minutes (possible card testing). The customer's payments are <strong>paused</strong> until staff clear the flag.</li>
+    <li><strong>AMOUNT_MISMATCH</strong>: Stripe reports a paid amount different from the booking total. The payment is not accepted.</li>
+    <li><strong>HIGH_VALUE</strong>: an approved payment of S$<%= rules.high %> or more. Check the cards at drop-off.</li>
+  </ul>
+</div>
+<div class="btn-group btn-group-sm mb-3" role="group" aria-label="Filter by status">
+  <a class="btn btn-outline-secondary <%= !status ? 'active' : '' %>" href="/admin/fraud">All</a>
+  <% statuses.forEach(function (s) { %>
+    <a class="btn btn-outline-secondary <%= status === s ? 'active' : '' %>" href="/admin/fraud?status=<%= s %>"><%= s %></a>
+  <% }) %>
+</div>
+<% if (!flags.length) { %>
+  <div class="alert alert-info">No flags.</div>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead class="table-dark"><tr><th>#</th><th>Raised</th><th>Rule</th><th>Customer</th><th>Booking</th><th>Details</th><th>Status</th><th>Review</th></tr></thead>
+      <tbody>
+        <% flags.forEach(function (f) { %>
+          <tr>
+            <td><%= f.flag_id %></td>
+            <td><%= new Date(f.created_at).toLocaleString('en-SG') %></td>
+            <td><span class="badge text-bg-warning"><%= f.rule_code %></span></td>
+            <td><%= f.customer_name %><div class="small text-secondary"><%= f.customer_email %></div></td>
+            <td><% if (f.booking_ref) { %><a class="font-monospace" href="/bookings/<%= f.booking_ref %>"><%= f.booking_ref %></a><% } else { %>-<% } %></td>
+            <td class="small"><%= f.details %></td>
+            <td><%- include('partials/statusBadge', { status: f.status }) %></td>
+            <td style="min-width: 16rem">
+              <% if (f.status === 'OPEN') { %>
+                <form method="POST" action="/admin/fraud/<%= f.flag_id %>/review" class="d-flex flex-column gap-1">
+                  <input class="form-control form-control-sm" name="note" maxlength="255" placeholder="Review note (e.g. called customer)" aria-label="Review note">
+                  <div class="d-flex gap-1">
+                    <button class="btn btn-sm btn-success" name="decision" value="CLEARED">Clear</button>
+                    <button class="btn btn-sm btn-dark" name="decision" value="CONFIRMED">Confirm fraud</button>
+                  </div>
+                </form>
+              <% } else { %>
+                <div class="small"><%= f.reviewer_name %> · <%= new Date(f.reviewed_at).toLocaleString('en-SG') %></div>
+                <div class="small text-secondary"><%= f.review_note || '' %></div>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

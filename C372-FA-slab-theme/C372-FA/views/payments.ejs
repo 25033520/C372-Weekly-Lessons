@@ -1,0 +1,37 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 02/12/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<h1 class="h2 mb-3">My payments</h1>
+<% if (!payments.length) { %>
+  <div class="alert alert-info">No payments yet. Payments appear here after you start a checkout from a booking.</div>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-dark"><tr><th>Date/time</th><th>Booking</th><th>Method</th><th class="text-end">Amount</th><th>Status</th><th>Details</th><th>Stripe reference</th></tr></thead>
+      <tbody>
+        <% payments.forEach(function (p) { %>
+          <tr>
+            <td><%= new Date(p.paid_at || p.created_at).toLocaleString('en-SG') %></td>
+            <td><a href="/bookings/<%= p.booking_ref %>" class="font-monospace"><%= p.booking_ref %></a></td>
+            <td><%= p.method || '-' %></td>
+            <td class="text-end price">S$<%= Number(p.amount).toFixed(2) %></td>
+            <td><%- include('partials/statusBadge', { status: p.status }) %></td>
+            <td class="small"><%= p.failure_reason || (p.status === 'APPROVED' ? 'Paid' : '') %></td>
+            <td class="font-monospace small text-truncate" style="max-width: 12rem" title="<%= p.provider_ref %>"><%= p.provider_ref %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<p class="text-secondary small">Payments are processed by Stripe (test mode). Card details are entered on Stripe's page and never reach this app.</p>
+<%- include('partials/footer') %>

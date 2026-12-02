@@ -1,0 +1,120 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 02/12/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<%
+  var money = function (v) { return 'S$' + Number(v || 0).toFixed(2); };
+  var t = d.totals;
+  var maxDay = Math.max.apply(null, days.map(function (x) { return x.total; }).concat([1]));
+%>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Payment dashboard</h1>
+  <span class="text-secondary small">Stripe test mode · updated <%= new Date().toLocaleString('en-SG') %></span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="border rounded p-3 h-100">
+    <div class="text-secondary small">Collected (gross)</div>
+    <div class="fs-4 fw-semibold price"><%= money(t.gross) %></div>
+    <div class="small text-secondary"><%= t.paid_count || 0 %> paid payments</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="border rounded p-3 h-100">
+    <div class="text-secondary small">Refunded</div>
+    <div class="fs-4 fw-semibold price"><%= money(d.refunds.refunded) %></div>
+    <div class="small text-secondary"><%= d.refunds.refund_count %> refunds</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="border rounded p-3 h-100">
+    <div class="text-secondary small">Net revenue</div>
+    <div class="fs-4 fw-semibold price"><%= money(net) %></div>
+    <div class="small text-secondary">Collected minus refunds</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="border rounded p-3 h-100">
+    <div class="text-secondary small">Payment success rate</div>
+    <div class="fs-4 fw-semibold"><%= successRate === null ? '-' : successRate + '%' %></div>
+    <div class="small text-secondary"><%= t.declined_count || 0 %> declined · <%= t.cancelled_count || 0 %> cancelled</div>
+  </div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="border rounded p-3 h-100 <%= d.openFlagCount ? 'border-danger' : '' %>">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 mb-0">Open fraud flags: <span class="<%= d.openFlagCount ? 'text-danger' : '' %>"><%= d.openFlagCount %></span></h2>
+        <a href="/admin/fraud" class="btn btn-sm btn-outline-danger">Review</a>
+      </div>
+      <% if (!d.openFlags.length) { %>
+        <p class="text-secondary small mb-0">No open flags. Rules: <%= rules.limit %>+ failed attempts in <%= rules.window %> min pauses payments; approved payments of S$<%= rules.high %>+ and amount mismatches are flagged.</p>
+      <% } else { %>
+        <ul class="list-unstyled small mb-0">
+          <% d.openFlags.forEach(function (f) { %>
+            <li class="mb-1"><span class="badge text-bg-danger"><%= f.rule_code %></span>
+              <%= f.customer_name %><%= f.booking_ref ? ' · ' + f.booking_ref : '' %> · <%= new Date(f.created_at).toLocaleString('en-SG') %></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="border rounded p-3 h-100 <%= Number(t.stuck_pending) ? 'border-warning' : '' %>">
+      <h2 class="h6">Payments needing attention</h2>
+      <ul class="small mb-0">
+        <li><%= t.pending_count || 0 %> attempt(s) waiting at Stripe (PENDING)</li>
+        <li class="<%= Number(t.stuck_pending) ? 'text-danger fw-semibold' : '' %>"><%= t.stuck_pending || 0 %> PENDING for over 30 minutes (check Stripe webhook deliveries)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="border rounded p-3 h-100">
+      <h2 class="h6">Collected in the last 7 days</h2>
+      <div class="d-flex align-items-end gap-2" style="height: 160px" role="img" aria-label="Daily amount collected for the last 7 days">
+        <% days.forEach(function (x) { %>
+          <div class="flex-fill text-center d-flex flex-column justify-content-end h-100">
+            <div class="small price"><%= x.total ? '$' + x.total.toFixed(0) : '' %></div>
+            <div class="bg-primary rounded-top" style="height: <%= Math.max(2, Math.round(x.total / maxDay * 120)) %>px" title="<%= x.day %>: <%= money(x.total) %> (<%= x.count %> payments)"></div>
+          </div>
+        <% }) %>
+      </div>
+      <div class="d-flex gap-2 mt-1">
+        <% days.forEach(function (x) { %><div class="flex-fill text-center small text-secondary"><%= x.day.slice(8) %>/<%= x.day.slice(5, 7) %></div><% }) %>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="border rounded p-3 h-100">
+      <h2 class="h6">By payment method</h2>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Method</th><th class="text-end">Paid</th><th class="text-end">Declined</th><th class="text-end">Collected</th></tr></thead>
+        <tbody>
+          <% d.byMethod.forEach(function (m) { %>
+            <tr><td><%= m.method %></td><td class="text-end"><%= m.paid %></td><td class="text-end"><%= m.declined %></td><td class="text-end price"><%= money(m.total) %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="border rounded p-3 mb-3">
+  <h2 class="h6">By status (all <%= t.attempts %> attempts)</h2>
+  <div class="d-flex flex-wrap gap-3">
+    <% d.byStatus.forEach(function (s) { %>
+      <a class="text-decoration-none" href="/admin/payments?status=<%= s.status %>">
+        <%- include('partials/statusBadge', { status: s.status }) %>
+        <span class="text-body"><%= s.count %> · <span class="price"><%= money(s.total) %></span></span>
+      </a>
+    <% }) %>
+  </div>
+</div>
+<a href="/admin/payments" class="btn btn-outline-primary">View all payments</a>
+<%- include('partials/footer') %>

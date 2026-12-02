@@ -1,0 +1,41 @@
+<%#
+  I declare that this code was written by me.
+  I will not copy or allow others to copy my code.
+  I understand that copying code is considered as plagiarism.
+
+  Student Name: Daniel Cheong
+  Student ID: 25033520
+  Class: C372-004
+  Date created: 26/11/2026
+%>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<h1 class="h3 mb-1">Services &amp; prices</h1>
+<p class="text-secondary">Each card gets one service: the highest tier it needs. Higher tiers include the lower ones.</p>
+<div class="row g-3">
+  <% services.forEach(function (s) { %>
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5"><%= s.name %></h2>
+          <p class="mb-2"><%= s.description %></p>
+          <p class="mb-1 price">
+            <% if (Number(s.price_en) === Number(s.price_jp)) { %>
+              <strong>S$<%= Number(s.price_en).toFixed(2) %></strong> per card
+            <% } else { %>
+              <strong>S$<%= Number(s.price_en).toFixed(2) %></strong> English &middot;
+              <strong>S$<%= Number(s.price_jp).toFixed(2) %></strong> Japanese
+            <% } %>
+          </p>
+          <p class="text-secondary small mb-3">Turnaround: <%= s.turnaround %></p>
+          <% if (user && user.role === 'customer') { %>
+            <a class="btn btn-sm btn-primary" href="/bookings/new?serviceId=<%= s.service_id %>">Book this service</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<% if (!user) { %><p class="mt-4"><a href="/login">Log in</a> or <a href="/signup">sign up</a> to book.</p><% } %>
+<p class="text-secondary small mt-3">Vintage or badly damaged cards may need extra work after inspection. Any extra charge is quoted separately before work continues.</p>
+<%- include('partials/footer') %>
